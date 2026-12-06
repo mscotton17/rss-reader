@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src * data: blob:; media-src *; connect-src *; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>Feeds</title>
+  <meta name="description" content="A fast, offline-capable RSS and Atom reader.">
+  <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17181a" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app" id="app" data-pane="list">
+    <aside class="sidebar" id="sidebar" aria-label="Subscriptions">
+      <header class="bar">
+        <h1 class="brand"><img src="icons/icon.svg" alt="" width="24" height="24"> Feeds</h1>
+        <button class="icon-btn" id="add-feed-btn" title="Add feed (a)" aria-label="Add feed">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+      <nav class="nav" id="nav">
+        <ul class="nav-list" id="smart-list"></ul>
+        <h2 class="nav-heading">Subscriptions</h2>
+        <ul class="nav-list" id="feed-list"></ul>
+        <p class="nav-empty" id="feed-empty" hidden>No feeds yet. Add one with the <strong>+</strong> button.</p>
+      </nav>
+      <footer class="sidebar-foot">
+        <button class="text-btn" id="install-btn" hidden>Install app</button>
+        <button class="text-btn" id="settings-btn">Settings</button>
+        <span class="status" id="status" role="status" aria-live="polite"></span>
+      </footer>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <section class="list-pane" aria-label="Articles">
+      <header class="bar">
+        <button class="icon-btn only-narrow" id="menu-btn" aria-label="Show subscriptions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <h2 class="bar-title" id="list-title">All items</h2>
+        <button class="icon-btn" id="edit-feed-btn" title="Edit feed" aria-label="Edit feed" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>
+        </button>
+        <button class="icon-btn" id="unread-toggle" title="Show unread only (u)" aria-pressed="true" aria-label="Show unread only">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg>
+        </button>
+        <button class="icon-btn" id="mark-all-btn" title="Mark all as read" aria-label="Mark all as read">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13l4 4L16 7M10 15l2 2L22 7"/></svg>
+        </button>
+        <button class="icon-btn" id="refresh-btn" title="Refresh (r)" aria-label="Refresh feeds">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+        </button>
+      </header>
+      <ul class="article-list" id="article-list"></ul>
+      <div class="empty" id="list-empty" hidden></div>
+    </section>
+
+    <section class="reader-pane" aria-label="Reader">
+      <header class="bar">
+        <button class="icon-btn only-narrow" id="back-btn" aria-label="Back to list">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="prev-btn" title="Previous (k)" aria-label="Previous article">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+        </button>
+        <button class="icon-btn" id="next-btn" title="Next (j)" aria-label="Next article">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <button class="icon-btn" id="star-btn" title="Star (s)" aria-label="Star" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/></svg>
+        </button>
+        <button class="icon-btn" id="read-btn" title="Mark unread (m)" aria-label="Mark unread">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        </button>
+        <button class="icon-btn" id="share-btn" title="Share" aria-label="Share" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6"/></svg>
+        </button>
+        <a class="icon-btn" id="open-btn" title="Open original (o)" aria-label="Open original" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>
+        </a>
+      </header>
+      <div class="reader" id="reader" tabindex="-1"></div>
+    </section>
+  </div>
+
+  <dialog id="add-dialog">
+    <form method="dialog" id="add-form">
+      <h2>Add a feed</h2>
+      <label for="add-url">Feed or website URL</label>
+      <input id="add-url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com/feed.xml" required>
+      <p class="hint">Paste a site address and the feed will be found automatically.</p>
+      <p class="error" id="add-error" hidden></p>
+      <div class="actions">
+        <button type="button" class="text-btn" data-close>Cancel</button>
+        <button type="submit" class="primary-btn" id="add-submit">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="feed-dialog">
+    <form method="dialog" id="feed-form">
+      <h2>Edit feed</h2>
+      <label for="feed-title">Name</label>
+      <input id="feed-title" name="title" type="text" required>
+      <label for="feed-url">Feed URL</label>
+      <input id="feed-url" type="text" readonly>
+      <p class="error" id="feed-error" hidden></p>
+      <div class="actions">
+        <button type="button" class="danger-btn" id="feed-delete">Unsubscribe</button>
+        <span class="spacer"></span>
+        <button type="button" class="text-btn" data-close>Cancel</button>
+        <button type="submit" class="primary-btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog">
+    <form method="dialog" id="settings-form">
+      <h2>Settings</h2>
+      <label for="set-proxy">Feed proxy URL</label>
+      <input id="set-proxy" name="proxy" type="text" placeholder="api/feed?url={url}">
+      <p class="hint">Most feeds block cross-site requests, so they are fetched through this proxy. <code>{url}</code> is replaced with the feed address. Leave empty to fetch feeds directly.</p>
+      <label for="set-refresh">Refresh automatically every</label>
+      <select id="set-refresh" name="refresh">
+        <option value="0">Never</option>
+        <option value="15">15 minutes</option>
+        <option value="30">30 minutes</option>
+        <option value="60">1 hour</option>
+        <option value="180">3 hours</option>
+      </select>
+      <label for="set-keep">Articles to keep per feed</label>
+      <input id="set-keep" name="keep" type="number" min="20" max="5000" step="10">
+      <p class="hint">Starred articles are always kept.</p>
+      <h3>Import &amp; export</h3>
+      <div class="row">
+        <label class="text-btn file-btn">Import OPML<input type="file" id="opml-file" accept=".opml,.xml,text/xml,application/xml" hidden></label>
+        <button type="button" class="text-btn" id="opml-export">Export OPML</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="text-btn" data-close>Cancel</button>
+        <button type="submit" class="primary-btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text"></span>
+    <button class="text-btn" id="toast-action" hidden></button>
+  </div>
+</body>
+</html>
